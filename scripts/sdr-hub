@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Start SDR Hub. Sets itself up the first time; nothing to remember or type.
+set -u
+
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+cd "$ROOT" || exit 1
+
+# When started from an icon there is no terminal, so keep a log to look at.
+if [ ! -t 1 ]; then
+  LOGDIR="${XDG_STATE_HOME:-$HOME/.local/state}/sdr-hub"
+  mkdir -p "$LOGDIR"
+  if [ -f "$LOGDIR/sdr-hub.log" ] && [ "$(stat -c %s "$LOGDIR/sdr-hub.log" 2>/dev/null || echo 0)" -gt 5000000 ]; then
+    mv -f "$LOGDIR/sdr-hub.log" "$LOGDIR/sdr-hub.log.1"
+  fi
+  exec >> "$LOGDIR/sdr-hub.log" 2>&1
+  echo "=== $(date) starting SDR Hub ==="
+fi
+
+VENV="$ROOT/.venv"
+if [ ! -x "$VENV/bin/python" ]; then
+  echo "First start: setting up SDR Hub (one time)..."
+  # --system-site-packages lets the PC's own SoapySDR (python3-soapysdr) be used.
+  if ! python3 -m venv --system-site-packages "$VENV"; then
+    echo "SDR Hub needs Python's venv support. On Ubuntu or Debian run: sudo apt install python3-venv"
+    command -v notify-send >/dev/null 2>&1 && notify-send "SDR Hub" "Setup needs python3-venv (sudo apt install python3-venv)"
+    exit 1
+  fi
+fi
+
+if ! "$VENV/bin/python" -c 'import numpy, scipy' >/dev/null 2>&1; then
+  echo "Installing numpy and scipy..."
+  "$VENV/bin/python" -m pip install --quiet numpy scipy || {
+    echo "Could not install numpy and scipy (is the internet reachable?)"
+    command -v notify-send >/dev/null 2>&1 && notify-send "SDR Hub" "Could not install numpy/scipy"
+    exit 1
+  }
+fi
+
+# Register the package (best effort; SDR Hub also runs straight from this folder).
+STAMP="$VENV/.sdr-hub-installed"
+if [ ! -f "$STAMP" ] || [ "$ROOT/pyproject.toml" -nt "$STAMP" ]; then
+  "$VENV/bin/python" -m pip install --quiet --no-deps --no-build-isolation -e "$ROOT" >/dev/null 2>&1 && touch "$STAMP"
+fi
+
+exec "$VENV/bin/python" -m sdr_hub "$@"

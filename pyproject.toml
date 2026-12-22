@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sdr-hub"
+version = "0.1.0"
+description = "Shared per-PC SDR inventory, single-owner capture and IQ fan-out for ham radio skimmers"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Jeff Millar, WA1HCO" }]
+dependencies = ["numpy", "scipy"]
+
+[project.scripts]
+sdr-hub = "sdr_hub.app:main"
+
+[tool.setuptools]
+packages = ["sdr_hub"]
+
+[tool.setuptools.package-data]
+sdr_hub = ["static/*"]

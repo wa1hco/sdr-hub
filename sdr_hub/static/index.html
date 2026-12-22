@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDR Hub</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>SDR Hub</h1>
+  <label>Radio
+    <select id="radio"></select>
+  </label>
+  <button id="refresh" title="Look for radios again">Refresh Inventory</button>
+  <label>Band
+    <select id="band"></select>
+  </label>
+  <label>Antenna
+    <select id="antenna"></select>
+  </label>
+  <label>Centre (MHz)
+    <input id="center" type="number" step="0.001" value="7.050">
+  </label>
+  <label>Span (MS/s)
+    <input id="span" type="number" step="0.1" min="0.1" value="2.0">
+  </label>
+  <label>Gain (dB)
+    <input id="gain" type="number" step="1" value="30">
+  </label>
+  <label class="chk"><input id="autogain" type="checkbox" checked> Auto gain</label>
+  <button id="startstop" class="primary">Start</button>
+</header>
+
+<div id="notice" class="notice" role="status"></div>
+
+<section class="readouts">
+  <div><span class="k">Noise floor</span><span id="noise" class="v">--</span><span class="u">dBFS</span></div>
+  <div><span class="k">Peak</span><span id="peak" class="v">--</span><span class="u">dBFS</span></div>
+  <div><span class="k">SNR</span><span id="snr" class="v">--</span><span class="u">dB</span></div>
+  <div><span class="k">Peak at</span><span id="peakhz" class="v">--</span><span class="u">MHz</span></div>
+  <div class="grow"><span class="k">Radio</span><span id="radioinfo" class="v small">not running</span></div>
+</section>
+
+<main class="display">
+  <div class="plot">
+    <canvas id="spectrum"></canvas>
+    <canvas id="spectrum-mark" class="overlay"></canvas>
+  </div>
+  <div class="plot">
+    <canvas id="waterfall"></canvas>
+    <canvas id="waterfall-mark" class="overlay"></canvas>
+  </div>
+  <canvas id="ruler"></canvas>
+</main>
+
+<section class="audio">
+  <span class="k">Listen</span>
+  <span id="tuned" class="v">Click the waterfall to pick a frequency</span>
+  <label>Mode
+    <select id="mode">
+      <option value="cw">CW</option>
+      <option value="usb">USB</option>
+      <option value="lsb">LSB</option>
+      <option value="am">AM</option>
+      <option value="nfm">NFM</option>
+    </select>
+  </label>
+  <button id="listen">Listen</button>
+  <label>Volume
+    <input id="volume" type="range" min="0" max="100" value="70">
+  </label>
+  <label>Colour range
+    <input id="range" type="range" min="20" max="90" value="55">
+  </label>
+  <span id="audiostat" class="small"></span>
+</section>
+
+<section class="tables">
+  <div>
+    <h2>Active skimmer subscribers</h2>
+    <table id="subs">
+      <thead><tr><th>Skimmer</th><th>Centre (MHz)</th><th>Bandwidth (kHz)</th><th>Rate (kS/s)</th><th>Streaming</th><th>Dropped</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="nosubs" class="small">No skimmer is connected yet.</p>
+  </div>
+  <div>
+    <h2>Radios found</h2>
+    <table id="inv">
+      <thead><tr><th>Radio</th><th>Kind</th><th>State</th><th>Notes</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="small">SDR Hub is receive only. Level readouts are dBFS per FFT bin, for comparing antennas on the same settings.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
